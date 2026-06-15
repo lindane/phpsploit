@@ -35,3 +35,12 @@ class History(list):
     def clear(self):
         self.size = 0
         super().clear()
+
+    def filter_by_prefix(self, prefix):
+        """Return a list of commands that start with `prefix`.
+
+        The returned list preserves the original order and is a copy;
+        the internal queue is never modified.
+        When `prefix` is an empty string, all commands are returned.
+        """
+        return [cmd for cmd in self if cmd.startswith(prefix)]
