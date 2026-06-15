@@ -92,6 +92,17 @@ class Environment(metadict.VarContainer):
         self.defaults = {}
         super().clear()
 
+    def overridden_keys(self):
+        """Return the list of env var keys whose current value
+        differs from the corresponding default value.
+
+        Readonly variables that were reassigned (after deletion)
+        are included.  Returns an empty list when no variable
+        has been overridden.
+        """
+        return [k for k in self.keys()
+                if k in self.defaults and self[k] != self.defaults[k]]
+
     def signature(self):
         """returns remote server signature hash for comparison
         """
