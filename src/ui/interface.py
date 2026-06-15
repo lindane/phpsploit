@@ -421,7 +421,7 @@ class Shell(shnake.Shell):
         """autocompletion for `session` command"""
         argv = line.split()
         if (len(argv) == 2 and line[-1] != " ") or len(argv) == 1:
-            keys = ['save', 'diff', 'upgrade']
+            keys = ['save', 'diff', 'dirty', 'upgrade']
             if tunnel:
                 keys.append("load")
             return [x for x in keys if x.startswith(text)]
@@ -437,7 +437,7 @@ class Shell(shnake.Shell):
         """phpsploit session handler
 
         SYNOPSIS:
-            session [load|diff] [<FILE>]
+            session [load|diff|dirty] [<FILE>]
             session save [-f] [<FILE>]
             session upgrade
 
@@ -458,6 +458,14 @@ class Shell(shnake.Shell):
                 between FILE and current session. If FILE is not set,
                 the diff between session's original and current states
                 if shown.
+            * session dirty
+                Check whether the current session has unsaved changes
+                relative to the bound session file. If the session is
+                not bound to a file, the default path
+                '$SAVEPATH/phpsploit.session' is used as reference.
+                Prints '[*] Session has unsaved changes' and returns
+                successfully if there are differences. Prints
+                '[-] Session is clean' if there are none.
             * session save [-f] [<FILE>]
                 Save current session state in FILE.
                 If FILE is not set, the session is saved to it's original
@@ -482,6 +490,8 @@ class Shell(shnake.Shell):
               - Load /tmp/phpsploit.session.
             > session save
               - Save current state to session file.
+            > session dirty
+              - Check if current session has unsaved changes.
 
         WARNING:
             `session load` should NEVER be used while still connected
@@ -514,6 +524,16 @@ class Shell(shnake.Shell):
         # session diff [<FILE>]
         elif argv[1] == 'diff':
             session.diff(argv[2], display_diff=True)
+        # session dirty
+        elif argv[1] == 'dirty':
+            try:
+                has_changes = session.diff(None)
+            except OSError:
+                has_changes = True
+            if has_changes:
+                print("[*] Session has unsaved changes")
+            else:
+                print("[-] Session is clean")
         # session upgrade
         elif argv[1] == 'upgrade':
             if "id" in session.Compat:
