@@ -206,7 +206,7 @@ class Shell(shnake.Shell):
         argv = line.split()
         if (len(argv) == 2 and line[-1] == " ") or len(argv) > 2:
             return []
-        keys = ["stack-traceback", "reload-plugins",
+        keys = ["stack-traceback", "reload-plugins", "list-plugins",
                 "python-console", "display-http-requests"]
         return [x for x in keys if x.startswith(text)]
 
@@ -239,6 +239,14 @@ class Shell(shnake.Shell):
             the plugins in order to be able to test their
             plugin modifications without having to restart the
             framework each time.
+
+        list-plugins
+            List currently loaded plugins.
+
+            Prints one plugin per line in the format category/plugin,
+            skipping plugins that were blacklisted or failed to load.
+            Categories are listed in alphabetical order, and plugins
+            within each category are also sorted alphabetically.
 
         python-console
             Run a python interpreter.
@@ -273,6 +281,20 @@ class Shell(shnake.Shell):
 
         if argv[1] == "reload-plugins":
             return plugins.reload(verbose=True)
+
+        if argv[1] == "list-plugins":
+            groups = {}
+            for plugin in plugins.values():
+                if plugin.name in plugins.blacklist:
+                    continue
+                groups.setdefault(plugin.category, []).append(plugin.name)
+            if not groups:
+                print("[-] No plugins are currently loaded")
+                return False
+            for category in sorted(groups):
+                for name in sorted(groups[category]):
+                    print("%s/%s" % (category, name))
+            return True
 
         if argv[1] == "python-console":
             from ui import console
