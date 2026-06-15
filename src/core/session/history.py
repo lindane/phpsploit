@@ -35,3 +35,21 @@ class History(list):
     def clear(self):
         self.size = 0
         super().clear()
+
+    def filter_by_prefix(self, prefix):
+        """Return a list of commands that start with the given prefix.
+
+        The original order is preserved. Case-sensitive. An empty prefix
+        matches every entry (equivalent to ``list(self)``). The internal
+        queue is not modified.
+
+        :param prefix: The prefix string to filter by.
+        :type prefix: str
+        :returns: A new list of matching command strings.
+        :rtype: list
+        """
+        if not isinstance(prefix, str):
+            raise ValueError("prefix must be a string")
+        if prefix == "":
+            return list(self)
+        return [cmd for cmd in self if cmd.startswith(prefix)]
