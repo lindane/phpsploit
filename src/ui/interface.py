@@ -207,7 +207,8 @@ class Shell(shnake.Shell):
         if (len(argv) == 2 and line[-1] == " ") or len(argv) > 2:
             return []
         keys = ["stack-traceback", "reload-plugins",
-                "python-console", "display-http-requests"]
+                "python-console", "display-http-requests",
+                "list-plugins"]
         return [x for x in keys if x.startswith(text)]
 
     def do_corectl(self, argv):
@@ -239,6 +240,15 @@ class Shell(shnake.Shell):
             the plugins in order to be able to test their
             plugin modifications without having to restart the
             framework each time.
+
+        list-plugins
+            List all currently loaded plugins.
+
+            Prints each loaded plugin to stdout in the format
+            category/plugin, one per line. Categories are sorted
+            alphabetically, and plugins within each category are
+            also sorted alphabetically. Plugins that failed to
+            load or are blacklisted are not shown.
 
         python-console
             Run a python interpreter.
@@ -273,6 +283,14 @@ class Shell(shnake.Shell):
 
         if argv[1] == "reload-plugins":
             return plugins.reload(verbose=True)
+
+        if argv[1] == "list-plugins":
+            for category in sorted(plugins.categories()):
+                items = sorted(p.name for p in plugins.values()
+                               if p.category == category)
+                for name in items:
+                    print("%s/%s" % (category, name))
+            return True
 
         if argv[1] == "python-console":
             from ui import console
