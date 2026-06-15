@@ -231,6 +231,23 @@ class Session(metadict.MetaDict):
 
         return diff != orig
 
+    def dirty(self, file=None):
+        """Check whether the in-memory session differs from the file on disk.
+
+        Returns True if the session has unsaved changes (dirty),
+        False if the session matches the bound file (clean).
+
+        When `file` is given explicitly, it is used as the comparison target.
+        Otherwise the current bound file (self.File) is used; when no file
+        is bound, the default path under SAVEPATH is used.
+        If the comparison file does not exist, the session is considered dirty.
+        """
+        if file is None:
+            file = self.File  # resolves via __getitem__: SAVEPATH/phpsploit.session when unbound
+        if not os.path.isfile(file):
+            return True
+        return self.diff(file)
+
     def _raw_value(self, sess=None):
         """Get a 'built-in types only' representation of `sess`
         Session() object.

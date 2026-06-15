@@ -421,13 +421,13 @@ class Shell(shnake.Shell):
         """autocompletion for `session` command"""
         argv = line.split()
         if (len(argv) == 2 and line[-1] != " ") or len(argv) == 1:
-            keys = ['save', 'diff', 'upgrade']
+            keys = ['save', 'diff', 'dirty', 'upgrade']
             if tunnel:
                 keys.append("load")
             return [x for x in keys if x.startswith(text)]
         if (len(argv) == 2 and line[-1] == " ") \
                 or (len(argv) == 3 and line[-1] != " "):
-            if argv[1] in ["save", "load", "diff"]:
+            if argv[1] in ["save", "load", "diff", "dirty"]:
                 if os.path.isfile(session.File):
                     return [session.File]
         return []
@@ -437,7 +437,7 @@ class Shell(shnake.Shell):
         """phpsploit session handler
 
         SYNOPSIS:
-            session [load|diff] [<FILE>]
+            session [load|diff|dirty] [<FILE>]
             session save [-f] [<FILE>]
             session upgrade
 
@@ -458,6 +458,15 @@ class Shell(shnake.Shell):
                 between FILE and current session. If FILE is not set,
                 the diff between session's original and current states
                 if shown.
+            * session dirty [<FILE>]
+                Quickly check whether the in-memory session has
+                unsaved changes compared to FILE on disk.
+                If FILE is not set, the current bound file is used;
+                when no file is bound, '$SAVEPATH/phpsploit.session'
+                is used as the comparison target.
+                If FILE does not exist, the session is considered dirty.
+                Prints "[*] Session has unsaved changes" when dirty,
+                or "[-] Session is clean" when identical.
             * session save [-f] [<FILE>]
                 Save current session state in FILE.
                 If FILE is not set, the session is saved to it's original
@@ -514,6 +523,16 @@ class Shell(shnake.Shell):
         # session diff [<FILE>]
         elif argv[1] == 'diff':
             session.diff(argv[2], display_diff=True)
+        # session dirty [<FILE>]
+        elif argv[1] == 'dirty':
+            try:
+                if session.dirty(argv[2]):
+                    print("[*] Session has unsaved changes")
+                else:
+                    print("[-] Session is clean")
+            except Exception:
+                print("[!] Could not check session dirty state")
+                raise
         # session upgrade
         elif argv[1] == 'upgrade':
             if "id" in session.Compat:
